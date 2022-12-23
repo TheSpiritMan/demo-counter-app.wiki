@@ -6,7 +6,7 @@
 
 ## <b>Sonarqube Container</b>
 - Sonarqube requires a database connection. By default it uses a H2 database engine.
-- In production level, we must use our own database but for now we will use the H2 database engine which is preconfigure in docker image.
+- In production level, we must use our own database but for now we will use the H2 database engine which is preconfigured in docker image.
 - Even we use the H2 database, we can still create a docker volume and save the resource for future use. For that, we will create 3 volumes.
 - By default, sonarqube runs in port 9000.
 - The command to run the sonarqube container:
@@ -15,7 +15,7 @@
     ```
 - Remember, if the docker volume with the same name is already present in the system, it will simply used that volume. But if the docker volume is not present then it will create the new volume and mount it to the containers.
 - It takes 1-2 minutes for sonarqube to load up.
-- Once started sonarqube, visit [<your_ip>:9000]. For my case, it is http://192.168.18.8:9000.
+- Once started sonarqube, visit [http://<your_ip>:9000](). For my case, it is http://192.168.18.8:9000.
 - We must enter the username and password to access the sonarqube dashboard.
 - Enter the <b>admin</b> as username as well as password.
 
@@ -58,7 +58,7 @@
 
     <img src=Images/Sonarqube/9.png>
 
-### Go back to [Jenkins COnfiguration](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration#test-case-3) in Test Case 3.
+### Go back to [Jenkins Configuration](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration#test-case-3) in Test Case 3.
 
 ## <b>Webhook Triggerred</b>
 - Once jenkins job is triggerred, then if everything goes well, the webhook must return success as below:

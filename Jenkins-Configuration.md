@@ -47,10 +47,10 @@
 
 ## <b>Manage Jenkins</b>
 - Since we are building the maven project. So we must install maven for that.
-- GoTo <b>Manage Jenkins</b>, then <b>Global Tool Configuration</b>. Scrool down to <b>Maven Installations</b>, then add the maven installation, set the maven name as `MAVEN_HOME` as this name is referred in Jenkinsfile and save the changes.
+- GoTo <b>Manage Jenkins</b>, then <b>Global Tool Configuration</b>. Scroll down to <b>Maven Installations</b>, then add the maven installation, set the maven name as `MAVEN_HOME` as this name is referred in Jenkinsfile and save the changes.
     
     <img src=Images/Jenkins/7.png>
-- So this maven tool will be installed only once when our jenkins pipeline will be triggereda at first.
+- So this maven tool will be installed only once when our jenkins pipeline will be triggerred for the first time.
 
 ### <b>Test Case 1</b>
 - Jenkins is now ready to serve the first 3 stages of the Jenkinsfile.
@@ -84,7 +84,7 @@
 ### For now jenkin's work is done. Now go to [Sonarqube configuration Page](https://github.com/TheSpiritMan/demo-counter-app/wiki/Sonarqube-Configuration). Remember we still have so many to configure in jenkins.
 
 ## <b>Manage Sonarqube</b>
-- To work with sonarqube, we have install some Soanrqube plugin.
+- To work with sonarqube, we have to install some Sonarqube plugins.
 - GoTo <b>Manage Jenkins</b>, then <b>Manage Plugin</b> and select the <b>Available Plugins</b>.Now search for `sonar quality`.
     <img src=Images/Jenkins/8.png>
 
@@ -94,14 +94,14 @@
 
 - Once all the required plugins are installed, we can move forward.
 - GoTo <b>Manage Jenkins</b>, then <b>Manage Credentials</b>. Select <b>System</b>, and click on <b>Add Credentials</b>.
-- From Drop-Down Menu, select <b>Secret text</b>. Input the token generated in Sonarqube to <b>Secret</b> and enter `sonarqube-key` in <b>ID</b> and <b>Description</b>. Then click on <b>Create</b>.
+- From <b>Drop-Down</b> Menu, select <b>Secret text</b>. Paste the token generated in Sonarqube to <b>Secret</b> and enter `sonarqube-key` in <b>ID</b> and <b>Description</b>. Then click on <b>Create</b>.
     <img src=Images/Jenkins/10.png>
 
 - We can see that our credential is listed in the <b>Global credentils</b> table.
-- GoTo <b>Manage Jenkins</b>, then <b>Configure System</b>. Sroll down to <b>Sonarqube Servers</b>. We can see something like below:
+- GoTo <b>Manage Jenkins</b>, then <b>Configure System</b>. Scroll down to <b>SonarQube Servers</b>. We can see something like below:
     <img src=Images/Jenkins/11.png>
 
-- Now, check the tick mark for the <b>Environment Variables</b>. Click on <b>Add Sonarqube</b>. Fill the details for the sonarqube as below and save the changes.
+- Now, check the tick mark for the <b>Environment Variables</b>. Click on <b>Add SonarQube</b>. Fill the details for the sonarqube as below and save the changes.
     <img src=Images/Jenkins/12.png>
 
 - GoTo <b>Manage Jenkins</b>, then <b>Global Tool Configuration</b>. Scroll down to <b>SonarQube Scanner</b>. Click on <b>Add SonarQube Scanner</b>. Name it as <b>sonar</b>. This is used in the Jenkinsfile.
@@ -146,7 +146,7 @@
 
 ## <b>Receive Report From Sonarqube</b>
 - To receive report back from <b>Sonarqube</b>, we must create a webhook in a <b>Sonarqube</b>.
-- Go to [Jenkins Webhook Configuration]() in Sonarqube Configuration Page.
+- Go to [Jenkins Webhook Configuration](https://github.com/TheSpiritMan/demo-counter-app/wiki/Sonarqube-Configuration#jenkins-webhook-configuration) in Sonarqube Configuration Page.
 - Once webhook is created, then the jenkins job is ready to be serve upto Stage 5.
 - The Stage 5 requires sonarqube credential which is already stored in jenkins Credentails.
 
@@ -196,6 +196,6 @@
 
     <img src=Images/Jenkins/14.png>
 
-- Also Sonarqube Webhook triggerred must return success. This can be found in [Sonarqube Configuration](ttps://github.com/TheSpiritMan/demo-counter-app/wiki/Sonarqube-Configuration#webhook-triggerred).
+- Also Sonarqube Webhook triggerred must return success. This can be found in [Sonarqube Configuration](https://github.com/TheSpiritMan/demo-counter-app/wiki/Sonarqube-Configuration#webhook-triggerred).
 
 
