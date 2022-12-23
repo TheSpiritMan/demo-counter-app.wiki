@@ -28,4 +28,4 @@
 - We can see the dashboard of the Sonarqube.
     <img src=Images/Sonarqube/3.png>
 
-### For now soanrqube's work is done. Now go to [Jenkins Configuration](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration#manage-soanrqube).
+### For now soanrqube's work is done. Now go to [Jenkins Configuration](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration#manage-sonarqube).
