@@ -13,7 +13,7 @@
 # System Requirement
 - Since all the tools will be running as a docker container. So docker must be installed inside your system,
 - Also an enough hardware resources to load the 3+ conatiner in your system.
-- Since all the job will be done in jenkins, so jenkins will require much more reources.
+- Since all the job will be done in jenkins, so jenkins will require much more resources.
 
 # Note:
 - Please visit above link to configure the system.
