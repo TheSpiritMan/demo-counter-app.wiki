@@ -4,6 +4,7 @@
 
 ## Tools Used
 - Github: For Source Code Management
+- Docker: All the below app will be running inside a docker container.
 - [Jenkins: For CI/CD](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration)
 - [Sonarqube: For Code Quality and Security](https://github.com/TheSpiritMan/demo-counter-app/wiki/Sonarqube-Configuration)
 - [Nexus: For private Repository](https://github.com/TheSpiritMan/demo-counter-app/wiki/Nexus-Configuration)
