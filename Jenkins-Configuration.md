@@ -23,7 +23,6 @@
 
 ## Jenkins Webpage
 - Visit [http://localhost:8080](http://localhost:8080) to access jenkins.
-    <img src=Images/Jenkins/1.png>
 - It asks for a admin password. Also it shows the path where you can we find the password i.e `/var/jenkins_home/secrets/initialAdminPassword`.
     <img src=Images/Jenkins/2.png>
 - Command to get passwd: 
@@ -34,4 +33,49 @@
 - Copy the password and paste in the jenkins webpage.
 - It then shows the plugin menu. Select to install the suggested plugin.
     <img src=Images/Jenkins/4.png>
-- It will take time to install the plugin based on your internet speed. 
+- It will take time to install the plugin based on your internet speed.
+- Once it finishes installing all the plugin, it asks to create admin user.You can also skip and uses admin user with the initial password.
+- I will create a new admin user with username <b>admin</b> and password <b>admin</b>.
+    
+    <img src=Images/Jenkins/5.png>
+- Save the crendential and move forward.
+- Live default for Instance Configuration and Click in `Save and Finish`.
+- Start using jenkins.
+- Default jenkins homepage will looks like below:
+    <img src=Images/Jenkins/6.png>
+
+## Manage Jenkins
+- Since we are building the maven project. So we must install maven for that.
+- GoTo <b>Manage Jenkins</b>, then <b>Global Tool Configuration</b>. Scrool down to <b>Maven Installations</b>, then add the maven installation, set the maven name as `MAVEN_HOME` as this name is referred in Jenkinsfile and save the changes.
+    
+    <img src=Images/Jenkins/7.png>
+- So this maven tool will be installed only once when our jenkins pipeline will be triggereda at first.
+- Jenkins is now ready to serve the first 3 stages of the Jenkinsfile.
+- You can use below code to test the working till now.
+    ```
+    pipeline {
+        agent any
+        tools {
+            maven 'MAVEN_HOME'
+        }
+        stages {
+            stage('Unit Testing') {
+                steps{
+                    sh 'mvn test'
+                }
+            }
+            stage('Integration Testing'){
+                steps{
+                    sh 'mvn verify -DskipUnitTests'
+                }
+            }
+            stage('Maven Building'){
+                steps{
+                    sh 'mvn clean install'
+                }
+            }
+        } 
+    }       
+    ```
+
+### For now jenkin's work is done. Now go to [Sonarqube configuration Page](https://github.com/TheSpiritMan/demo-counter-app/wiki/Sonarqube-Configuration). Remember we still have so many to configure in jenkins.
