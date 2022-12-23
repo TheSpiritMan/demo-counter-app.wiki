@@ -1,5 +1,5 @@
 # Jenkins Configuration
-- Jenkins is used for CI/CD.
+- Jenkins is an opensource tools based on java application used for CI/CD.
 
 ## Jenkins Requirements
 - We will run jenkins in a docker container so docker must be installed and ready in your machine.
@@ -79,3 +79,5 @@
     ```
 
 ### For now jenkin's work is done. Now go to [Sonarqube configuration Page](https://github.com/TheSpiritMan/demo-counter-app/wiki/Sonarqube-Configuration). Remember we still have so many to configure in jenkins.
+
+## Manage Sonarqube

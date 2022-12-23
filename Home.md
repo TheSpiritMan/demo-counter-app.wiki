@@ -10,4 +10,10 @@
 - [Nexus: For private Repository](https://github.com/TheSpiritMan/demo-counter-app/wiki/Nexus-Configuration)
 
 
-<h1>Note:</h1>Please visit above link to configure the system.
+# System Requirement
+- Since all the tools will be running as a docker container. So docker must be installed inside your system,
+- Also an enough hardware resources to load the 3+ conatiner in your system.
+- Since all the job will be done in jenkins, so jenkins will require much more reources.
+
+# Note:
+- Please visit above link to configure the system.
