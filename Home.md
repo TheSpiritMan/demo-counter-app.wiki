@@ -6,4 +6,7 @@
 - Github: For Source Code Management
 - [Jenkins: For CI/CD](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration)
 - [Sonarqube: For Code Quality and Security](https://github.com/TheSpiritMan/demo-counter-app/wiki/Sonarqube-Configuration)
-- [Nexus: For private Repository]()
+- [Nexus: For private Repository](https://github.com/TheSpiritMan/demo-counter-app/wiki/Nexus-Configuration)
+
+
+<h1>Note:</h1>Please visit above link to configure the system.
