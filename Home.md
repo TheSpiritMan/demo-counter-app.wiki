@@ -5,5 +5,5 @@
 ## Tools Used
 - Github: For Source Code Management
 - [Jenkins: For CI/CD](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration)
-- [Sonarqube: For Code Quality and Security]()
+- [Sonarqube: For Code Quality and Security](https://github.com/TheSpiritMan/demo-counter-app/wiki/Sonarqube-Configuration)
 - [Nexus: For private Repository]()
