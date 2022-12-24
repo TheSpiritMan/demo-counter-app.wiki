@@ -62,16 +62,25 @@
             maven 'MAVEN_HOME'
         }
         stages {
+            //stage 0
+            stage('Git pull'){
+                steps{
+                    git branch: 'main', url: 'https://github.com/TheSpiritMan/demo-counter-app'
+                }
+            }
+            //stage 1
             stage('Unit Testing') {
                 steps{
                     sh 'mvn test'
                 }
             }
+            //stage 2
             stage('Integration Testing'){
                 steps{
                     sh 'mvn verify -DskipUnitTests'
                 }
             }
+            //stage 3
             stage('Maven Building'){
                 steps{
                     sh 'mvn clean install'
@@ -118,26 +127,42 @@
             maven 'MAVEN_HOME'
         }
         stages {
+            //stage 0
+            stage('Git pull'){
+                steps{
+                    git branch: 'main', url: 'https://github.com/TheSpiritMan/demo-counter-app'
+                }
+            }
+            //stage 1
             stage('Unit Testing') {
                 steps{
                     sh 'mvn test'
                 }
             }
+            //stage 2
             stage('Integration Testing'){
                 steps{
                     sh 'mvn verify -DskipUnitTests'
                 }
             }
+            //stage 3
             stage('Maven Building'){
                 steps{
                     sh 'mvn clean install'
                 }
             }
+            //stage 4
             stage('SonarQube Analysis'){
                 steps{
                     withSonarQubeEnv(credentialsId: 'sonarqube-key', installationName: 'sonarqube-server') {
                         sh 'mvn clean package sonar:sonar'
                     }
+                }
+		    }
+            //stage 5
+            stage('Quality Gate Status'){
+                steps{
+                    waitForQualityGate abortPipeline: false, credentialsId: 'sonarqube-key'
                 }
 		    }
         } 
@@ -161,21 +186,31 @@
             maven 'MAVEN_HOME'
         }
         stages {
+            //stage 0
+            stage('Git pull'){
+                steps{
+                    git branch: 'main', url: 'https://github.com/TheSpiritMan/demo-counter-app'
+                }
+            }
+            //stage 1
             stage('Unit Testing') {
                 steps{
                     sh 'mvn test'
                 }
             }
+            //stage 2
             stage('Integration Testing'){
                 steps{
                     sh 'mvn verify -DskipUnitTests'
                 }
             }
+            //stage 3
             stage('Maven Building'){
                 steps{
                     sh 'mvn clean install'
                 }
             }
+            //stage 4
             stage('SonarQube Analysis'){
                 steps{
                     withSonarQubeEnv(credentialsId: 'sonarqube-key', installationName: 'sonarqube-server') {
@@ -183,6 +218,7 @@
                     }
                 }
 		    }
+            //stage 5
             stage('Quality Gate Status'){
                 steps{
                     waitForQualityGate abortPipeline: false, credentialsId: 'sonarqube-key'
@@ -220,7 +256,7 @@
     stage('Upload jar file to Nexus'){
 			steps{
 				script{
-						nexusArtifactUploader artifacts: 
+					nexusArtifactUploader artifacts: 
 					[
 						[
 							artifactId: 'springboot', 
@@ -265,21 +301,31 @@
             maven 'MAVEN_HOME'
         }
         stages {
+            //stage 0
+            stage('Git pull'){
+                steps{
+                    git branch: 'main', url: 'https://github.com/TheSpiritMan/demo-counter-app'
+                }
+            }
+            // stage 1
             stage('Unit Testing') {
                 steps{
                     sh 'mvn test'
                 }
             }
+            // stage 2
             stage('Integration Testing'){
                 steps{
                     sh 'mvn verify -DskipUnitTests'
                 }
             }
+            // stage 3
             stage('Maven Building'){
                 steps{
                     sh 'mvn clean install'
                 }
             }
+            // stage 4
             stage('SonarQube Analysis'){
                 steps{
                     withSonarQubeEnv(credentialsId: 'sonarqube-key', installationName: 'sonarqube-server') {
@@ -287,15 +333,17 @@
                     }
                 }
             }
+            // stage 5
             stage('Quality Gate Status'){
                 steps{
                     waitForQualityGate abortPipeline: false, credentialsId: 'sonarqube-key'
                 }
             }
+		    // stage 6
             stage('Upload jar file to Nexus'){
                 steps{
                     script{
-                            nexusArtifactUploader artifacts: 
+                        nexusArtifactUploader artifacts: 
                         [
                             [
                                 artifactId: 'springboot', 
@@ -317,3 +365,184 @@
         } 
     }
     ```
+
+- If everything goes well, we can see that the  <b>Soanrqube Quality Gate</b> result had came back.
+    
+    <img src=Images/Jenkins/14.png>
+
+- Also our artifact must be uploaded to <b>Nexus Repository</b>. For that:
+    - GoTo <b>Nexus</b> Dashboard, select <b>demo-counter-app-release</b> repository. We can <b>artifact</b> as below:
+
+        <img src=Images/Jenkins/17.png>
+
+
+### Pipeline Utility Steps
+- In above stage6 of a pipeline, we have to manually set version which does not macth with the concept of <b>Continuous Integration/Continuous Deployment</b>.
+- We use help of plugin which will values from a file and used the value in Jenkins Pipeline.
+- GoTo <b>Manage Jenkins</b>, then <b>Manage Plugin</b> and select the <b>Available Plugins</b>.Now search for `Pipeline utility steps`.
+    <img src=Images/Jenkins/18.png>
+- Now click on  <b>Install without Restart</b>. It will take some times to install the selected plugin. 
+- Code snippet to upload artifact into <b>Nexus Repository</b> can be seen below:
+    ```
+    //stage 6
+    stage('Upload jar file to Nexus'){
+			steps{
+				script{
+                    def readPom = readMavenPom file: 'pom.xml'
+					nexusArtifactUploader artifacts: 
+					[
+						[
+							artifactId: 'springboot', 
+							classifier: '', 
+							file: 'target/counterApp.jar', 
+							type: 'jar'
+						]
+					], 
+					credentialsId: 'nexus-creds', 
+					groupId: 'com.example', 
+					nexusUrl: '192.168.18.8:8081', 
+					nexusVersion: 'nexus3', 
+					protocol: 'http', 
+					repository: 'demo-counter-app-release', 
+					version: "${readPom.version}"
+				}
+			}
+		}
+    ```
+
+- Since we have 2 repositories to store artifact. One for <b>Release</b> and another for <b>Snapshot</b>, so let's define a condition to check for a <b>Shapshot</b>.
+- Code snippet:
+    ```
+    def readPom = readMavenPom file: 'pom.xml'
+    def nexusRepo = readPom.version.endsWith("SNAPSHOT") ? "demo-counter-app-snapshot" : "demo-counter-app-release"
+    ```
+- The above code will read version from `pom.xml`, if it ends with `SNAPSHOT`, it will assign `demo-counter-app-snapshot` value to variable nexusRepo or else `demo-counter-app-release` to nexusRepo.
+- The actual stage 6 will look like below:
+    ```
+    // stage 6
+		stage('Upload jar file to Nexus'){
+			steps{
+				script{
+					def readPom =  readMavenPom file: 'pom.xml'
+					def nexusRepo = readPom.version.endsWith("SNAPSHOT") ? "demo-counter-app-snapshot" : "demo-counter-app-release"
+					nexusArtifactUploader artifacts: 
+					[
+						[
+							artifactId: 'springboot', 
+							classifier: '', 
+							file: 'target/counterApp.jar', 
+							type: 'jar' 
+						]
+					],
+					credentialsId: 'nexus-creds', 
+					groupId: 'com.example', 
+					nexusUrl: '192.168.18.8:8081', 
+					nexusVersion: 'nexus3', 
+					protocol: 'http', 
+					repository: nexusRepo, 
+					version: "${readPom.version}"
+				}
+			}
+		}
+    ```
+ ### <b>Test Case 5</b>
+- Jenkins is ready to serve upto stage 6.
+- Full code snippet upto stage 6:
+    ```
+    pipeline {
+        agent any
+        tools {
+            maven 'MAVEN_HOME'
+        }
+        stages {
+            //stage 0
+            stage('Git pull'){
+                steps{
+                    git branch: 'main', url: 'https://github.com/TheSpiritMan/demo-counter-app'
+                }
+            }
+            // stage 1
+            stage('Unit Testing') {
+                steps{
+                    sh 'mvn test'
+                }
+            }
+            // stage 2
+            stage('Integration Testing'){
+                steps{
+                    sh 'mvn verify -DskipUnitTests'
+                }
+            }
+            // stage 3
+            stage('Maven Building'){
+                steps{
+                    sh 'mvn clean install'
+                }
+            }
+            // stage 4
+            stage('SonarQube Analysis'){
+                steps{
+                    withSonarQubeEnv(credentialsId: 'sonarqube-key', installationName: 'sonarqube-server') {
+                        sh 'mvn clean package sonar:sonar'
+                    }
+                }
+            }
+            // stage 5
+            stage('Quality Gate Status'){
+                steps{
+                    waitForQualityGate abortPipeline: false, credentialsId: 'sonarqube-key'
+                }
+            }
+            // stage 6
+            stage('Upload jar file to Nexus'){
+                steps{
+                    script{
+                        def readPom =  readMavenPom file: 'pom.xml'
+                        def nexusRepo = readPom.version.endsWith("SNAPSHOT") ? "demo-counter-app-snapshot" : "demo-counter-app-release"
+                        nexusArtifactUploader artifacts: 
+                        [
+                            [
+                                artifactId: 'springboot', 
+                                classifier: '', 
+                                file: 'target/counterApp.jar', 
+                                type: 'jar' 
+                            ]
+                        ],
+                        credentialsId: 'nexus-creds', 
+                        groupId: 'com.example', 
+                        nexusUrl: '192.168.18.8:8081', 
+                        nexusVersion: 'nexus3', 
+                        protocol: 'http', 
+                        repository: nexusRepo, 
+                        version: "${readPom.version}"
+                    }
+                }
+		    }
+        }
+    }
+    ```
+### <b>Condition 1</b>
+- Upgrade version `1.0.0` to `2.0.0`. Push the change to the github. Build the job in <b>Jenkins</b>.
+- We have not given any permission to `Pipeline Utility Steps` plugin to read file, so it may ask for permission in the first build of using that plugin. Build will fail saying following errors in `build console`.
+
+    <img src=Images/Jenkins/19.png>
+
+- Click on that hyper link, you will be asked to approve or deny permission.
+    <img src=Images/Jenkins/20.png>
+
+- Click on `Approve` button.
+
+    <img src=Images/Jenkins/21.png>
+- Now build the jenkins job, now it will get `Success`.
+- <b>Output: </b>
+    - The build will be success and we can see that our artifact of verion `2.0.0` is uploaded in <b>Nexus Release Repository</b>.
+        
+        <img src=Images/Jenkins/22.png>
+
+### <b>Condition 2</b>
+- Upgrade version `2.0.0` to `2.0.0-SNAPSHOT`. Push the change to the github. Build the job in <b>Jenkins</b>.
+- Now build the jenkins job, now it will get `Success`.
+- <b>Output: </b>
+    - The build will be success and we can see that our artifact of verion `2.0.0-SNAPSHOT` is uploaded in <b>Nexus Snapshot Repository</b>.
+        
+        <img src=Images/Jenkins/23.png>
