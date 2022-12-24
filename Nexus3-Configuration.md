@@ -24,6 +24,7 @@
     <img src=Images/Nexus/2.png>
 
 - Click in the <b>Sign In</b> button. We can see that it promts a form for credential. We can that, username is <b>admin</b> and the password can be found in <b>/nexus-data/admin.password</b>.
+
     <img src=Images/Nexus/3.png>
 
 - Command to get password:
