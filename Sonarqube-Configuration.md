@@ -61,7 +61,7 @@
 ### Go back to [Jenkins Configuration](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration#test-case-3) in Test Case 3.
 
 ## <b>Webhook Triggerred</b>
-- Once jenkins job is triggerred, then if everything goes well, the webhook must return success as below:
+- Once jenkins job is triggerred, if everything goes well, the webhook must return success as below:
     
     <img src=Images/Sonarqube/10.png>
     

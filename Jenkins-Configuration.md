@@ -199,3 +199,121 @@
 - Also Sonarqube Webhook triggerred must return success. This can be found in [Sonarqube Configuration](https://github.com/TheSpiritMan/demo-counter-app/wiki/Sonarqube-Configuration#webhook-triggerred).
 
 
+### For now jenkin's work is done. Now go to [Nexus Configuration Page](https://github.com/TheSpiritMan/demo-counter-app/wiki/Nexus-Configuration).
+
+## <b>Manage Nexus</b>
+- To work with nexus, we have to set credential in Jenkins.
+- GoTo <b>Manage Jenkins</b>, then <b>Manage Credentials</b>. Select <b>System</b>, and click on <b>Add Credentials</b>.
+- From <b>Drop-Down</b> Menu, select <b>Username with password</b>. Enter <b>username</b> and <b>password</b> of <b>Nexus Repository</b> and enter `nexus-creds` in <b>ID</b> and <b>Description</b> also tick to <b>Treat username as secret</b>. Then click on <b>Create</b>.
+   
+    <img src=Images/Jenkins/15.png>
+
+### <b> Nexus Artifact Uploader</b>
+- To upload artifacts in <b>Nexus</b>, we need to install the plugin.
+- GoTo <b>Manage Jenkins</b>,  <b>Manage Plugins</b> and click on <b>Available Plugins</b>. Search for <b>Nexus Artifact Uploader</b> and click on <b>Install without restart</b>.
+    <img src=Images/Jenkins/16.png>
+
+- Now, jenkins is ready to upload artifact into your nexus repository.
+- Code snippet to upload artifact into <b>Nexus Repository</b> can be seen below:
+    ```
+    //stage 6
+    stage('Upload jar file to Nexus'){
+			steps{
+				script{
+						nexusArtifactUploader artifacts: 
+					[
+						[
+							artifactId: 'springboot', 
+							classifier: '', 
+							file: 'target/counterApp.jar', 
+							type: 'jar'
+						]
+					], 
+					credentialsId: 'nexus-creds', 
+					groupId: 'com.example', 
+					nexusUrl: '192.168.18.8:8081', 
+					nexusVersion: 'nexus3', 
+					protocol: 'http', 
+					repository: 'demo-counter-app-release', 
+					version: '1.0.0'
+				}
+			}
+		}
+    ```
+- If you add above code as stage 6 then, the artifact can be uploaded successfully in <b>demo-counter-app-release</b>.
+- Above script can be created using Jenkins Pipeline Syntax. Break down of above stage 6 code:
+    - `nexusArtifactUploader artifacts`: it uploads artifact to the nexus repo
+    - `artifactId`: it is taken from <b>pom.xml</b> of the application
+    - `classfier`: it is left empty
+    - `file`: it is the actual file/artifact to upload
+    - `type`: it denotes file type like jar/war
+    - `credentialsId`: it is credential for nexus which bis stored in Jenkins
+    - `groupId`: it is taken from <b>pom.xml</b> of an application
+    - `nexusUrl`: it is URL of the Nexus Repository
+    - `nexusVersion`: it indicate the nexus version being used
+    - `protocol`: it defines protocol being used like http/https
+    - `repository`: name of the repository to store artifacts
+    - `version`: version of an application,it is from `pom.xml` 
+
+### <b>Test Case 4</b>
+- Jenkins is ready to serve upto stage 6 but in a condition:
+- Used below pipeline code to test Nexus Artifact Uploader:
+    ```
+    pipeline {
+        agent any
+        tools {
+            maven 'MAVEN_HOME'
+        }
+        stages {
+            stage('Unit Testing') {
+                steps{
+                    sh 'mvn test'
+                }
+            }
+            stage('Integration Testing'){
+                steps{
+                    sh 'mvn verify -DskipUnitTests'
+                }
+            }
+            stage('Maven Building'){
+                steps{
+                    sh 'mvn clean install'
+                }
+            }
+            stage('SonarQube Analysis'){
+                steps{
+                    withSonarQubeEnv(credentialsId: 'sonarqube-key', installationName: 'sonarqube-server') {
+                        sh 'mvn clean package sonar:sonar'
+                    }
+                }
+            }
+            stage('Quality Gate Status'){
+                steps{
+                    waitForQualityGate abortPipeline: false, credentialsId: 'sonarqube-key'
+                }
+            }
+            stage('Upload jar file to Nexus'){
+                steps{
+                    script{
+                            nexusArtifactUploader artifacts: 
+                        [
+                            [
+                                artifactId: 'springboot', 
+                                classifier: '', 
+                                file: 'target/counterApp.jar', 
+                                type: 'jar'
+                            ]
+                        ], 
+                        credentialsId: 'nexus-creds', 
+                        groupId: 'com.example', 
+                        nexusUrl: '192.168.18.8:8081', 
+                        nexusVersion: 'nexus3', 
+                        protocol: 'http', 
+                        repository: 'demo-counter-app-release', 
+                        version: '1.0.0'
+                    }
+                }
+            }
+        } 
+    }
+    ```
