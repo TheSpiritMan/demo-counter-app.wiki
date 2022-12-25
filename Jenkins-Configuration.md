@@ -285,6 +285,7 @@
     - `repository`: name of the repository to store artifacts
     - `version`: version of an application,it is from `pom.xml` 
 
+
 ### <b>Test Case 4</b>
 - Jenkins is ready to serve upto stage 6 but in a condition:
 - Used below pipeline code to test Nexus Artifact Uploader:
@@ -371,8 +372,8 @@
 
 
 ### Pipeline Utility Steps
-- In above stage6 of a pipeline, we have to manually set version which does not macth with the concept of <b>Continuous Integration/Continuous Deployment</b>.
-- We use help of plugin which will values from a file and used the value in Jenkins Pipeline.
+- In above stage 6 of a pipeline, we have to manually set version which does not match with the concept of <b>Continuous Integration/Continuous Deployment</b>.
+- We use plugin which will take values from a file and used the value in Jenkins Pipeline.
 - GoTo <b>Manage Jenkins</b>, then <b>Manage Plugin</b> and select the <b>Available Plugins</b>.Now search for `Pipeline utility steps`.
     <img src=Images/Jenkins/18.png>
 - Now click on  <b>Install without Restart</b>. It will take some times to install the selected plugin. 

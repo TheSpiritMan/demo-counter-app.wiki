@@ -2,7 +2,7 @@
 - <b>Nexus3</b> is a private Repository Manager.
 - Different artifact including docker images can be hosted in the <b>Nexus</b> Repository.
 
-## <b>Nexus3 Reqirement</b>
+## <b>Nexus3 Requirement</b>
 - <b>Nexus</b> will running in docker container, so docker must be installed in your system.
 - By default, <b>nexus</b> runs in port 8081, so port 8081 must be free to use for use in your system. IF not, we can forward the port different free port.
 
@@ -59,7 +59,7 @@
 - We will create 2 repositories to store artifacts. One for <b>Release</b> version and another for <b>Snapshot</b> version.
 
 ### <b>Release Repository</b>
-- To create new <b>Release</b> repository, click on <b>Create Repository</b> button. We can lots of option. From there, select <b>maven2 hosted</b>. Fill the form as follows and select <b>Release</b> from <b>Drop-Down-Menu</b> of <b>Version Policy</b>. Click on <b>Create Reposiroty</b> button to create a reppository.
+- To create new <b>Release</b> repository, click on <b>Create Repository</b> button. We can lots of option. From there, select <b>maven2 hosted</b>. Fill the form as follows and select <b>Release</b> from <b>Drop-Down-Menu</b> of <b>Version Policy</b>. Click on <b>Create Repository</b> button to create a repository.
 
     <img src=Images/Nexus/12.png>
 
@@ -70,7 +70,7 @@
     <img src=Images/Nexus/14.png>
 
 ### <b>Snapshot Repository</b>
-- To create new <b>Snapshot</b> repository, click on <b>Create Repository</b> button. We can lots of option. From there, select <b>maven2 hosted</b>. Fill the form as follows and select <b>Snapshot</b> from <b>Drop-Down-Menu</b> of <b>Version Policy</b>. Click on <b>Create Reposiroty</b> button to create a reppository.
+- To create new <b>Snapshot</b> repository, click on <b>Create Repository</b> button. We can lots of option. From there, select <b>maven2 hosted</b>. Fill the form as follows and select <b>Snapshot</b> from <b>Drop-Down-Menu</b> of <b>Version Policy</b>. Click on <b>Create Repository</b> button to create a repository.
     <img src=Images/Nexus/15.png>
 
 - We can see, our newly created repository in Repositories list.
@@ -79,4 +79,4 @@
 - Click on that repository and we gets all the details about the Repository including the <b>URL</b> to upload the artifacts from third-party app like <b>Jenkins</b>.
     <img src=Images/Nexus/17.png>
 
-### Now <b>Nexus Repository</b> is ready to accept artifact from Third-Party Tools like <b>Jenkins</b> using admin credentials. So goto [Jenkins COnfiguration Page in Manage Nexus](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration#manage-nexus) section and continue with the project.
+### Now <b>Nexus Repository</b> is ready to accept artifact from Third-Party Tools like <b>Jenkins</b> using admin credentials. So goto [Jenkins Configuration Page in Manage Nexus](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration#manage-nexus) section and continue with the project.
