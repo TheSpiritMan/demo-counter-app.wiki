@@ -46,7 +46,7 @@
 - Once click on done, we can no longer retrieve the value of the token.
 - Keep the token stored in some file for a moment. We will use this token to connect Jenkins with the Sonarqube instance.
 
-### For now soanrqube's work is done. Now go to [Jenkins Configuration](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration#manage-sonarqube).
+### For now sonarqube's work is done. Now go to [Jenkins Configuration](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration#manage-sonarqube).
 
 ## Jenkins Webhook Configuration
 - Goto <b>Administration</b>, then <b>Configuration</b> and select <b>Webhooks</b>.
@@ -66,4 +66,4 @@
     <img src=Images/Sonarqube/10.png>
     
 # Conclusion
-Sonarqube is fully configured which means now we do not need to change anything in the Sonarqube Instance. To continue with the project, visit [Jenkins Configuration](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration) and follow the documentation.
+Sonarqube is fully configured which means now we do not need to change anything in the Sonarqube Instance. To continue with the project, visit [Jenkins Configuration](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration#for-now-jenkins-work-is-done-now-go-to-nexus-configuration-page) and follow the documentation.

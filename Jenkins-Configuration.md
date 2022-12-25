@@ -94,7 +94,7 @@
 
 ## <b>Manage Sonarqube</b>
 - To work with sonarqube, we have to install some Sonarqube plugins.
-- GoTo <b>Manage Jenkins</b>, then <b>Manage Plugin</b> and select the <b>Available Plugins</b>.Now search for `sonar quality`.
+- GoTo <b>Manage Jenkins</b>, then <b>Manage Plugin</b> and select the <b>Available Plugins</b>. Now search for `sonar quality`.
     <img src=Images/Jenkins/8.png>
 
 - Now click on  <b>Install without Restart</b>. It will take some times to install the selected plugin. 
@@ -103,10 +103,10 @@
 
 - Once all the required plugins are installed, we can move forward.
 - GoTo <b>Manage Jenkins</b>, then <b>Manage Credentials</b>. Select <b>System</b>, and click on <b>Add Credentials</b>.
-- From <b>Drop-Down</b> Menu, select <b>Secret text</b>. Paste the token generated in Sonarqube to <b>Secret</b> and enter `sonarqube-key` in <b>ID</b> and <b>Description</b>. Then click on <b>Create</b>.
+- From <b>Drop-Down</b> Menu, select <b>Secret text</b> Kind. Paste the token generated in Sonarqube to <b>Secret</b> and enter `sonarqube-key` in <b>ID</b> and <b>Description</b>. Then click on <b>Create</b>.
     <img src=Images/Jenkins/10.png>
 
-- We can see that our credential is listed in the <b>Global credentils</b> table.
+- We can see that our credential is listed in the <b>Global credentials</b> table.
 - GoTo <b>Manage Jenkins</b>, then <b>Configure System</b>. Scroll down to <b>SonarQube Servers</b>. We can see something like below:
     <img src=Images/Jenkins/11.png>
 
@@ -157,12 +157,6 @@
                     withSonarQubeEnv(credentialsId: 'sonarqube-key', installationName: 'sonarqube-server') {
                         sh 'mvn clean package sonar:sonar'
                     }
-                }
-		    }
-            //stage 5
-            stage('Quality Gate Status'){
-                steps{
-                    waitForQualityGate abortPipeline: false, credentialsId: 'sonarqube-key'
                 }
 		    }
         } 
@@ -235,7 +229,7 @@
 - Also Sonarqube Webhook triggerred must return success. This can be found in [Sonarqube Configuration](https://github.com/TheSpiritMan/demo-counter-app/wiki/Sonarqube-Configuration#webhook-triggerred).
 
 
-### For now jenkin's work is done. Now go to [Nexus Configuration Page](https://github.com/TheSpiritMan/demo-counter-app/wiki/Nexus-Configuration).
+### For now jenkin's work is done. Now go to [Nexus Configuration Page](https://github.com/TheSpiritMan/demo-counter-app/wiki/Nexus3-Configuration).
 
 ## <b>Manage Nexus</b>
 - To work with nexus, we have to set credential in Jenkins.
