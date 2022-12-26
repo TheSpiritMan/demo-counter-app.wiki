@@ -549,3 +549,377 @@
 - To build docker image inside jenkins server, docker must be installed in jenkins system. So to accomplish this feature, we have our own custom jenkins image which can be found in [DockerHub in this link](https://hub.docker.com/r/thespiritman/jenkins-with-docker).
 - Dockerfile is available in root directory of the github project.
 - So docker image will be build using that Dockerfile.
+- <b>Stage 7</b> will build the docker image from Dockerfile.
+- Code Snippet:
+    ```
+    // stage 7
+		stage('Docker Image Build'){
+			steps{
+					sh 'docker build -t $JOB_NAME:v1.$BUILD_ID .'
+			}
+		}
+    ```
+
+## <b>Image tagged with prefix of Private Registry Link</b>
+- We are hosting our private docker registry in nexus, so we have prefix the image with our <b>Registry URL</b>. i.e <b>192.168.18.8:8082</b> for my case.
+- <b>stage 8</b> will tag image with prefix of Registry and also with <b>BUILD_ID</b> and <b>latest</b>.
+- Remember, <b>BUILD_ID</b> is variable from Jenkins itself which defines the curreent build number of the jenkins job.
+- Code Snippet:
+    ```
+    // stage 8
+		stage('Tag Image with Nexus Repository'){
+			steps{
+				script{
+					sh 'docker image tag $JOB_NAME:v1.$BUILD_ID  192.168.18.8:8082/$JOB_NAME:v1.$BUILD_ID'
+					sh 'docker image tag $JOB_NAME:v1.$BUILD_ID  192.168.18.8:8082/$JOB_NAME:latest'
+				}
+			}
+		}
+    ```
+
+### <b>Test Case 6</b>
+- Jenkins is ready to serve upto <b>stage 8</b>.
+- Upgrade vesion from `2.0.0-SNAPSHOT` to `3.0.0` in `pom.xml` of the project and push to the github repo.  
+- Below is complete pipeline code upto <b>stage 8</b>:
+    ```
+    pipeline {
+        agent any
+        tools {
+            maven 'MAVEN_HOME'
+        }
+        stages {
+            //stage 0
+            stage('Git pull'){
+                steps{
+                    git branch: 'main', url: 'https://github.com/TheSpiritMan/demo-counter-app'
+                }
+            }
+            // stage 1
+            stage('Unit Testing') {
+                steps{
+                    sh 'mvn test'
+                }
+            }
+            // stage 2
+            stage('Integration Testing'){
+                steps{
+                    sh 'mvn verify -DskipUnitTests'
+                }
+            }
+            // stage 3
+            stage('Maven Building'){
+                steps{
+                    sh 'mvn clean install'
+                }
+            }
+            // stage 4
+            stage('SonarQube Analysis'){
+                steps{
+                    withSonarQubeEnv(credentialsId: 'sonarqube-key', installationName: 'sonarqube-server') {
+                        sh 'mvn clean package sonar:sonar'
+                    }
+                }
+            }
+            // stage 5
+            stage('Quality Gate Status'){
+                steps{
+                    waitForQualityGate abortPipeline: false, credentialsId: 'sonarqube-key'
+                }
+            }
+            // stage 6
+            stage('Upload jar file to Nexus'){
+                steps{
+                    script{
+                        def readPom =  readMavenPom file: 'pom.xml'
+                        def nexusRepo = readPom.version.endsWith("SNAPSHOT") ? "demo-counter-app-snapshot" : "demo-counter-app-release"
+                        nexusArtifactUploader artifacts: 
+                        [
+                            [
+                                artifactId: 'springboot', 
+                                classifier: '', 
+                                file: 'target/counterApp.jar', 
+                                type: 'jar' 
+                            ]
+                        ],
+                        credentialsId: 'nexus-creds', 
+                        groupId: 'com.example', 
+                        nexusUrl: '192.168.18.8:8081', 
+                        nexusVersion: 'nexus3', 
+                        protocol: 'http', 
+                        repository: nexusRepo, 
+                        version: "${readPom.version}"
+                    }
+                }
+            }
+            // stage 7
+            stage('Docker Image Build'){
+                steps{
+                        sh 'docker build -t $JOB_NAME:v1.$BUILD_ID .'
+                }
+            }
+            // stage 8
+            stage('Tag Image with Nexus Repository'){
+                steps{
+                    script{
+                        sh 'docker image tag $JOB_NAME:v1.$BUILD_ID  192.168.18.8:8082/$JOB_NAME:v1.$BUILD_ID'
+                        sh 'docker image tag $JOB_NAME:v1.$BUILD_ID  192.168.18.8:8082/$JOB_NAME:latest'
+                    }
+                }
+            }
+        }
+    }
+    ```
+
+- If the build is success, then we should docker images inside our jenkins container.
+- Command:
+    ```
+    docker exec -it jenkins docker bash
+    docker images | grep demo-counter-app
+    ```
+ <img src=Images/Jenkins/24.png>
+
+
+## <b>Setup Insecure Registry</b>
+- To upload our image in in-secure registry, we have to allow it.
+- Enter below command inside jenkins container:
+    ```
+    docker info | tail
+    ```
+     <img src=Images/Jenkins/25.png>
+
+- We can see that we nothing in our insecure registry. Now let's add our nexus private docker repository.
+- Goto your host machine and enter following command:
+- Command:
+    ```
+    cat << EOF > /tmp/daemon.json
+    {
+            "insecure-registries": [
+                    "192.168.18.8:8082"
+            ]
+    }
+    EOF
+    sudo mv /tmp/daemon.json /etc/docker/
+    ```
+- Now restart docker service in your host machine.
+- Command:
+    ```
+    sudo service docker restart
+    ```
+
+- We have to start all the containers manually. Command:
+    ```
+    docker start jenkins sonarqube nexus
+    ```
+
+- Now, goto inside jenkins container and enter check for insecure registry.
+- Command:
+    ```
+    docker info | tail
+    ```
+   <img src=Images/Jenkins/27.png>
+
+- In above figure, we can see our nexus repository in the insecure registry.
+
+## <b>Push Image into Nexus Registry</b>
+- We have to login to Nexus Repository to push image.
+- We need username and password to login.
+- We have already setup nexus credential in our Jenkins.
+- Use password as a environment variable.
+- Command:
+    ```
+    environment {
+		// DPR = Docker Private Repo
+		DPR_CRED = credentials('nexus-creds')
+	}
+    ```
+- Code Snippet:
+    ```
+    pipeline{
+        agent any
+        tools {
+            .......
+        }
+        environment {
+		    // DPR = Docker Private Repo
+		    DPR_CRED = credentials('nexus-creds')
+	    }
+        stages {
+            //stage 1
+            ....................
+            ................
+            .....................
+
+            //stage 9
+            stage('Push Docker Image To Private Nexus Repository'){
+                steps{
+                    script{
+                        sh 'docker login -u ${DPR_CRED_USR} -p ${DPR_CRED_PSW} 192.168.18.8:8082'
+                        sh 'docker image push thespiritman/$JOB_NAME:v1.$BUILD_ID'
+                        sh 'docker image push thespiritman/$JOB_NAME:latest'
+                    }
+                }
+		    }
+        }
+    }
+    ```
+
+### <b>Test Case 7</b>
+- Jenkins is noew ready to server upto <b>stage 9</b>.
+- Complete code:
+    ```
+    pipeline {
+        agent any
+        tools {
+            maven 'MAVEN_HOME'
+        }
+        environment {
+            // DPR = Docker Private Repo
+            DPR_CRED = credentials('nexus-creds')
+        }
+        stages {
+            //stage 0
+            stage('Git pull'){
+                steps{
+                    git branch: 'main', url: 'https://github.com/TheSpiritMan/demo-counter-app'
+                }
+            }
+            // stage 1
+            stage('Unit Testing') {
+                steps{
+                    sh 'mvn test'
+                }
+            }
+            // stage 2
+            stage('Integration Testing'){
+                steps{
+                    sh 'mvn verify -DskipUnitTests'
+                }
+            }
+            // stage 3
+            stage('Maven Building'){
+                steps{
+                    sh 'mvn clean install'
+                }
+            }
+            // stage 4
+            stage('SonarQube Analysis'){
+                steps{
+                    withSonarQubeEnv(credentialsId: 'sonarqube-key', installationName: 'sonarqube-server') {
+                        sh 'mvn clean package sonar:sonar'
+                    }
+                }
+            }
+            // stage 5
+            stage('Quality Gate Status'){
+                steps{
+                    waitForQualityGate abortPipeline: false, credentialsId: 'sonarqube-key'
+                }
+            }
+            // stage 6
+            stage('Upload jar file to Nexus'){
+                steps{
+                    script{
+                        def readPom =  readMavenPom file: 'pom.xml'
+                        def nexusRepo = readPom.version.endsWith("SNAPSHOT") ? "demo-counter-app-snapshot" : "demo-counter-app-release"
+                        nexusArtifactUploader artifacts: 
+                        [
+                            [
+                                artifactId: 'springboot', 
+                                classifier: '', 
+                                file: 'target/counterApp.jar', 
+                                type: 'jar' 
+                            ]
+                        ],
+                        credentialsId: 'nexus-creds', 
+                        groupId: 'com.example', 
+                        nexusUrl: '192.168.18.8:8081', 
+                        nexusVersion: 'nexus3', 
+                        protocol: 'http', 
+                        repository: nexusRepo, 
+                        version: "${readPom.version}"
+                    }
+                }
+            }
+            // stage 7
+            stage('Docker Image Build'){
+                steps{
+                        sh 'docker build -t $JOB_NAME:v1.$BUILD_ID .'
+                }
+            }
+            // stage 8
+            stage('Tag Image with Nexus Repository'){
+                steps{
+                    script{
+                        sh 'docker image tag $JOB_NAME:v1.$BUILD_ID  192.168.18.8:8082/$JOB_NAME:v1.$BUILD_ID'
+                        sh 'docker image tag $JOB_NAME:v1.$BUILD_ID  192.168.18.8:8082/$JOB_NAME:latest'
+                    }
+                }
+            }
+            //stage 9
+            stage('Push Docker Image To Private Nexus Repository'){
+                steps{
+                    script{
+                        sh 'docker login -u ${DPR_CRED_USR} -p ${DPR_CRED_PSW} 192.168.18.8:8082'
+                        sh 'docker image push 192.168.18.8:8082/$JOB_NAME:v1.$BUILD_ID'
+                        sh 'docker image push 192.168.18.8:8082/$JOB_NAME:latest'
+                    }
+                }
+            }
+        }
+    }
+    ```
+- Upgrade version from `3.0.0` to `4.0.0` in `pom.xml` and push to github.
+- Then, build the jenkins' job.
+- Once the build is successfully completely, we can see that our image of tag `latest` and `BUILD_ID` ARE pushed into <b>Nexus Docker Repository</b>.
+
+   <img src=Images/Jenkins/28.png>
+
+
+## <b>Remove Docker Image to free Space</b>
+- <b>Stage 10</b> will delete all the image that matched with the name `demo-counter-app`.
+
+## <b>Deploy Image as a Container</b>
+- <b>Stage 11</b> will run our application as a docker counter and port 8888 will be forwarded to our host system, then we can access our application in our browser.
+
+## <b>Create new Jenkins Pipeline Job</b>
+- If you want, you can delete all the artifact including docker images from <b>Nexus Repository</b> and also a project from <b>Sonarqube</b>.
+- I have deleted all the previous build and all the artifact to visualize complete Pipeline in 1 go.
+- <b>Create a new job:</b> 
+    - Click on highlighed:
+        <img src=Images/Jenkins/Job/1.png>
+
+    - Get project name `demo-couner-app` and select `Pipeline` and click `Ok` button.
+        <img src=Images/Jenkins/Job/2.png>
+    
+    - Goto <b>Pipeline</b> section and select <b>Pipeline script from SCM</b>. Select <b>Git</b> from <b>SCM</b>. Enter the link of Project from Github. Change branch name from <b>master</b> to <b>main</b> and <b>save</b> the changes.
+        <img src=Images/Jenkins/Job/3.png>
+
+    - Now change version to <b>`1.0.0`</b> in `pom.xml` and push to github.
+
+    - Now, click on <b>Build Now</b> to start.
+
+        <img src=Images/Jenkins/Job/4.png>
+
+    - Once build is successfull, we can see the project is created in <b>Sonarqube</b> dashboard also result has been taken from <b>Soanrqube</b> to Jenkins job dashboard. 
+        <img src=Images/Jenkins/Job/5.png>
+        <img src=Images/Jenkins/Job/6.png>
+        
+    - Project artifact is also stored in <b>Nexus Repository</b>.
+
+        <img src=Images/Jenkins/Job/7.png>
+
+    - <b>Docker Image</b> is also build and pushed to <b>Nexus Docker Registry</b>.
+
+        <img src=Images/Jenkins/Job/8.png>
+
+    - All the docker image of the `demo-counter-app` are removed to clean up spaces.
+    - The application is started as a docker container, which image is pulled from the <b>Nexus Private Registry</b>.
+    - Visit http:<your_ip>:8888, in my case,it is http://192.168.18.8:8888:
+
+        <img src=Images/Jenkins/Job/9.png>
+    - If we refreshed page, we can see that the value is increased per refreshed.
+
+        <img src=Images/Jenkins/Job/10.png>
+
+
+### <b>Our project is complete where we have done CI/CD(Continuous Integration/Continuous Delivery)</b>
