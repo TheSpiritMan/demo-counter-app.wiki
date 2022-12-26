@@ -921,5 +921,65 @@
 
         <img src=Images/Jenkins/Job/10.png>
 
+## <b>Github Webhook</b>
+- We are doing everything on local machine with private IP. To connect <b>Github</b> with Jenkins Job, we need jenkins accessible from Github using <b>Pubilc IP</b>. We will use <b>ngrok</b> to forward oue Jenkins port to public address. 
+
+    ### <b>Ngrok Setup</b>
+    - GoTo [Ngrok](https://ngrok.com/) website, create account for free and login  to the system.
+    - Download Ngrok for your Operating System.
+        <img src=Images/Jenkins/Job/12.png>
+    - Unzip <b>ngrok</b> and add auth token into your system.
+    - Once completed, forward <b>Port 8080</b> with ngrok.
+    - Input your <b>Jenkins IP</b> in following command:
+        ```
+        ./ngrok http http://192.168.18.8:8080
+        ```
+    - Output will be similar as below:
+
+        <img src=Images/Jenkins/Job/13.png>
+
+    - The red mark in above figure is the public IP we will use in <b>Github Webhook Setting</b>. 
+
+- Fork This Repository into your github account.
+- GoTo <b>Setting</b>of the forked Repository.
+- Select <b>Webhooks</b> and click on <b>Add Webhooks</b>. Fill form as below:
+
+    <img src=Images/Jenkins/Job/14.png>
+- Copy and paste the <b>Public URL</b> from <b>ngrok</b> in above field. Also append `/github-webhook/` in that link as above figure.
+- Select `application/json` as <b>Content Type</b> and click on <b>Add webhook</b>.
+- Refresh that page and ping will be success if everything goes right.
+
+    <img src=Images/Jenkins/Job/15.png>
+
+- Now go back to Jenkins webpage, select previous job named as `demo-counter-app`.
+- Click on <b>Configure</b> button. 
+
+    <img src=Images/Jenkins/Job/16.png>
+
+- Goto <b>Build Triggers</b> section, check mark on <b>GitHub hook trigger for GITScm polling</b>.
+
+    <img src=Images/Jenkins/Job/17.png>
+- Save the changes.
+
+- Upgrade version from `1.0.0` to `1.5.0-SNAPSHOT` in `pom.xml`.
+- Remove <b>counterApp</b> container, so the build doesnot give error saying `container with named <b>counterApp</b is already present`. Commad:
+    ```
+    docker rm counterApp --force
+    ```
+- Push the changes to github and our jenkins build must be triggered automatically from <b>Github Webhook</b>.
 
 ### <b>Our project is complete where we have done CI/CD(Continuous Integration/Continuous Delivery)</b>
+
+## <b>Useful:</b>
+- If you want, you can delete all the container with one below command:
+    ```
+    docker rm jenkins nexus sonarqube counterApp --force
+    ```
+
+- You do not need to worry about data, all the data are backed up in docker volume. 
+- You can see all the docker volumes using below command:
+    ```
+    docker volume ls
+    ``` 
+    <img src=Images/Jenkins/Job/11.png>
+    
