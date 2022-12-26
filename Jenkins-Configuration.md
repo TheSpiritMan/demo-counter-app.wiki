@@ -967,6 +967,19 @@
     docker rm counterApp --force
     ```
 - Push the changes to github and our jenkins build must be triggered automatically from <b>Github Webhook</b>.
+- Then our jenkins job will build automatically as below:
+
+    <img src=Images/Jenkins/Job/18.png>
+    
+
+- Once build is success, we can see that our SNAPSHOT artifact is uploaded to `demo-counter-app-snapshot` repository.
+
+    <img src=Images/Jenkins/Job/19.png>
+
+
+- Also our new docker image is pushed to Nexus Docker Reposiytory.
+
+    <img src=Images/Jenkins/Job/20.png>
 
 ### <b>Our project is complete where we have done CI/CD(Continuous Integration/Continuous Delivery)</b>
 
@@ -981,5 +994,9 @@
     ```
     docker volume ls
     ``` 
-    <img src=Images/Jenkins/Job/11.png>
+    <img src=Images/Jenkins/Job/21.png>
     
+- If you want delete those volume, enter following command:
+    ```
+    docker volume rm jenkins_home nexus-data sonarqube_data sonarqube_extensions sonarqube_logs
+    ```
