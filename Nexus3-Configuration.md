@@ -9,14 +9,14 @@
 ## <b>Nexus3 Container</b>
 - The command to run the nexus3 container:
     ```
-    docker run -d -p 8081:8081 --name nexus -v nexus-data:/nexus-data sonatype/nexus3
+    docker run -d -p 8081:8081 -p 8082:8082 -v nexus-data:/nexus-data --name nexus --memory="3g" --cpus="1" sonatype/nexus3
     ```
 - Output:
 
     <img src=Images/Nexus/1.png>
 
 - We created a new docker volume named as <b>nexus-data</b> to save all the data for future use.
-
+- We have forwarded <b>Port 8081</b> and <b>Port 8082</b> into host machine. <b>Port 8081</b> is for Nexus Webpage and <b>Port 8082</b> is for Docker Private Registry which we will use later on the project.
 ## <b>Nexus Webpage</b>
 - Visit [http://<your_ip>:8081]() to access the nexus. Do not use localhost, problem may arise.
 - Since my private ip address is 192.168.18.8. So I can visit http://192.168.18.8:8081.
@@ -80,3 +80,27 @@
     <img src=Images/Nexus/17.png>
 
 ### Now <b>Nexus Repository</b> is ready to accept artifact from Third-Party Tools like <b>Jenkins</b> using admin credentials. So goto [Jenkins Configuration Page in Manage Nexus](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration#manage-nexus) section and continue with the project.
+
+## <b>Docker Private Registry</b>
+- Click on the <b>Setting</b> button. We can see multiple option:
+
+    <img src=Images/Nexus/10.png>
+
+- Select <b>Repositories</b> from them. We can see that there are already some repository created. 
+    <img src=Images/Nexus/18.png>
+
+- To create new <b>Docker</b> repository, click on <b>Create Repository</b> button. We can lots of option. From there, select <b>docker hosted</b>.
+    <img src=Images/Nexus/19.png>
+
+- Fill the form as follows and tick mark on <b>Enable Docker V1 API</b>. Click on <b>Create Repository</b> button to create a repository.
+    <img src=Images/Nexus/20.png>
+
+- We can see our <b>docker-private-repo</b> in list of Repositories:
+
+    <img src=Images/Nexus/21.png>
+
+- Click on that to get more info:
+
+    <img src=Images/Nexus/22.png>
+
+### Now <b>Nexus Repository</b> is ready to accept docker images using admin credentials. So goto [Jenkins Configuration Page in Docker Image Build](https://github.com/TheSpiritMan/demo-counter-app/wiki/Jenkins-Configuration#docker-image-build) section and continue with the project.

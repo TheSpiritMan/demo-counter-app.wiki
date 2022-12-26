@@ -541,3 +541,11 @@
     - The build will be success and we can see that our artifact of verion `2.0.0-SNAPSHOT` is uploaded in <b>Nexus Snapshot Repository</b>.
         
         <img src=Images/Jenkins/23.png>
+
+
+### GoTo [Nexus Configuration To Create Docker Private Repository]()
+
+## <b>Docker Image Build</b>
+- To build docker image inside jenkins server, docker must be installed in jenkins system. So to accomplish this feature, we have our own custom jenkins image which can be found in [DockerHub in this link](https://hub.docker.com/r/thespiritman/jenkins-with-docker).
+- Dockerfile is available in root directory of the github project.
+- So docker image will be build using that Dockerfile.
